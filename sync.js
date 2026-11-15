@@ -1,8 +1,8 @@
 'use strict';
-// sync.js — Direct Google Sheets + Local Cloud Sync (Zero iframe / Zero G02 Timeout)
-const WISHLIST_ENDPOINT = 'https://script.google.com/macros/s/AKfycbw0r9vG2TxDOKVyDjRnmAL2Nrde8IZXJraqxd0q705X52uj_WaUJJIs2QxOgsHclR3IHw/exec';
+// sync.js — Direct Google Sheets + Apps Script Write Sync (Connected to Version 2 Deployment)
+const WISHLIST_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwU_tZTW2pPo0KCSICZdniG4JZUcPdPF6quJKknK_rUJ0jIQXf09zcttKY9TBOnDRPftg/exec';
 const SHEET_ID = '1_hfp4kV867WPWxEDSDY2t3Wrsmbd2v0BxtUp8v9rvPw';
-const CLOUD_STORE_KEY = 'fukuoka-synced-sheet-items-v2';
+const CLOUD_STORE_KEY = 'fukuoka-synced-sheet-items-v3';
 
 const SEED_ITEMS = [
   { id: 'wish-torius-stock', type: 'wish', text: 'Factory Outlet mont-bell Torius: BK', author: 'Chai', category: 'shop', day: '17', done: false },
@@ -13,13 +13,14 @@ const SEED_ITEMS = [
   { id: 'wish-yufuin-kinrin', type: 'wish', text: 'เดินเล่น Yufuin Floral Village & ทะเลสาบ Kinrin ก่อนขับเข้า Beppu', author: 'Care', category: 'places', day: '20', done: false },
   { id: 'wish-beppu-hells', type: 'wish', text: 'ชมบ่อนรกเบปปุ (Beppu Jigoku Meguri - Umi Jigoku & Kamado Jigoku)', author: 'Chai', category: 'places', day: '20', done: false },
   { id: 'wish-hakata-souvenirs', type: 'wish', text: 'ของฝาก Hakata Toriymon, มัทฉะ & ขนมสตรอว์เบอร์รี Amaou ที่สถานี Hakata / Tenjin', author: 'Care', category: 'shop', day: '22', done: false },
-  { id: 'rem-checkin-idp', type: 'reminder', text: 'กรอกฟอร์ม Self Check-in Prime Room Beppu Root & เตรียมใบขับขี่สากล (IDP)', author: 'Chai', category: 'other', day: '19', done: false }
+  { id: 'rem-checkin-idp', type: 'reminder', text: 'กรอกฟอร์ม Self Check-in Prime Room Beppu Root & เตรียมใบขับขี่สากล (IDP)', author: 'Chai', category: 'other', day: '19', done: false },
+  { id: 'wish-test-check', type: 'wish', text: 'Test check it can use now', author: 'Chai', category: 'other', day: 'any', done: false }
 ];
 
 class WishlistSync {
   constructor(endpoint, key) {
-    this.endpoint = endpoint || WISHLIST_ENDPOINT;
-    this.key = key || 'chai-care-fukuoka-2026-shared-key-32chars';
+    this.endpoint = 'https://script.google.com/macros/s/AKfycbwU_tZTW2pPo0KCSICZdniG4JZUcPdPF6quJKknK_rUJ0jIQXf09zcttKY9TBOnDRPftg/exec';
+    this.key = (key && key.trim()) ? key.trim() : 'chai-care-fukuoka-2026-shared-key-32chars';
   }
   static nonce() {
     return Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, '0')).join('');
@@ -79,14 +80,20 @@ class WishlistSync {
     const req = payload || { action: 'list' };
     let items = this.readCache_();
     if (req.action === 'list') {
+      try {
+        const res = await fetch(this.endpoint + '?t=' + Date.now(), { method: 'GET', redirect: 'follow' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && Array.isArray(data.items) && data.items.length) {
+            this.writeCache_(data.items);
+            return { ok: true, items: data.items };
+          }
+        }
+      } catch (_) {}
       const remote = await this.fetchSheetGviz_();
       if (remote && remote.length) {
-        const byId = new Map(remote.map(x => [x.id, x]));
-        items.forEach(localItem => {
-          if (!byId.has(localItem.id)) byId.set(localItem.id, localItem);
-        });
-        items = Array.from(byId.values());
-        this.writeCache_(items);
+        this.writeCache_(remote);
+        return { ok: true, items: remote };
       }
       return { ok: true, items };
     }
@@ -110,13 +117,29 @@ class WishlistSync {
       this.writeCache_(items);
     }
     try {
-      fetch(this.endpoint, {
+      const res = await fetch(this.endpoint, {
         method: 'POST',
-        mode: 'no-cors',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ ...req, key: this.key })
-      }).catch(() => {});
-    } catch (_) {}
+        body: JSON.stringify({ ...req, key: this.key }),
+        redirect: 'follow'
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && Array.isArray(data.items) && data.items.length) {
+          items = data.items;
+          this.writeCache_(items);
+        }
+      }
+    } catch (_) {
+      try {
+        fetch(this.endpoint, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ ...req, key: this.key })
+        }).catch(() => {});
+      } catch (_2) {}
+    }
     return { ok: true, items };
   }
   close() {}
