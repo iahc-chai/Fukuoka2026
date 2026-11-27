@@ -16,7 +16,7 @@ Shin Shin ramen อยู่ในรายการอยากไปและ�
 
 | วัน | แผนและแผนที่ในเว็บ |
 |---|---|
-| 16 ธ.ค. · ก่อนบิน | [แคร์เดินทางกลับกรุงเทพฯ เอง แล้วนำกระเป๋าเดินทางขนาด 29 นิ้ว 2 ใบมาถึงสนามบินสุวรรณภูมิ เวลา 22:00 น. (เวลาไทย)](https://iahc-chai.github.io/Fukuoka2026/plan.html#before-departure) |
+| 16 ธ.ค. · ก่อนบิน | [ตารางและเช็กลิสต์ก่อนบิน](https://iahc-chai.github.io/Fukuoka2026/plan.html#before-departure) · แคร์กลับกรุงเทพฯ เองและนำกระเป๋า 29 นิ้ว 2 ใบมาที่สุวรรณภูมิ 22:00 น. |
 | 17 ธ.ค. | [สนามบิน / Hakata / mont-bell Torius / Nanzoin ถ้าเหลือเวลา](https://iahc-chai.github.io/Fukuoka2026/plan.html?day=17#itinerary) |
 | 18 ธ.ค. | [Kokura / Karato / Outlet / Mojiko](https://iahc-chai.github.io/Fukuoka2026/plan.html?day=18#itinerary) |
 | 19 ธ.ค. | [Relax / Fruitelier / Kumamoto](https://iahc-chai.github.io/Fukuoka2026/plan.html?day=19#itinerary) |
